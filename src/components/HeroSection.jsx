@@ -19,7 +19,6 @@ const HeroSection = () => {
     { id: 2, name: 'Noir Intense (50ml)', price: 120, qty: 1 },
   ]);
 
-  // Close overlays on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -87,7 +86,7 @@ const HeroSection = () => {
           display: flex;
           flex-direction: column;
           justify-content: space-between;
-          overflow: hidden;
+          overflow-x: hidden;
           background-color: #120a06;
           color: #ffffff;
         }
@@ -131,11 +130,15 @@ const HeroSection = () => {
           pointer-events: none;
         }
 
-        /* ================= NAVBAR ================= */
+        /* ================= NAVBAR (DESKTOP UNCHANGED) ================= */
         .navbar {
           position: relative;
-          z-index: 20;
+          z-index: 30;
           padding: 24px 0;
+        }
+
+        .navbar.menu-active {
+          z-index: 95;
         }
 
         .nav-container {
@@ -194,6 +197,7 @@ const HeroSection = () => {
           color: #e28576;
         }
 
+        .mobile-drawer-header,
         .mobile-drawer-cta {
           display: none;
         }
@@ -258,13 +262,12 @@ const HeroSection = () => {
           justify-content: center;
         }
 
-        /* ================= SHARED BACKDROP ================= */
+        /* ================= SHARED BACKDROP (NO BLUR) ================= */
         .overlay-backdrop {
           position: fixed;
           inset: 0;
-          background: rgba(10, 5, 3, 0.68);
-          backdrop-filter: blur(4px);
-          z-index: 90;
+          background: rgba(10, 5, 3, 0.62);
+          z-index: 80;
           animation: fadeIn 0.25s ease;
         }
 
@@ -315,6 +318,7 @@ const HeroSection = () => {
           color: #ffffff;
           font-size: 15px;
           font-family: inherit;
+          min-width: 0;
         }
 
         .search-input-row input::placeholder {
@@ -333,6 +337,7 @@ const HeroSection = () => {
           align-items: center;
           justify-content: center;
           font-size: 14px;
+          flex-shrink: 0;
           transition: background 0.2s ease;
         }
 
@@ -398,7 +403,7 @@ const HeroSection = () => {
           right: 0;
           width: 390px;
           max-width: 100vw;
-          height: 100vh;
+          height: 100dvh;
           background: #170d08;
           border-left: 1px solid rgba(226, 133, 118, 0.25);
           z-index: 105;
@@ -510,6 +515,7 @@ const HeroSection = () => {
           width: 100%;
           border: none;
           cursor: pointer;
+          box-sizing: border-box;
         }
 
         /* ================= HERO CONTENT ================= */
@@ -585,6 +591,7 @@ const HeroSection = () => {
           gap: 8px;
           transition: all 0.3s ease;
           box-shadow: 0 8px 24px rgba(226, 133, 118, 0.35);
+          box-sizing: border-box;
         }
 
         .btn-coral:hover {
@@ -604,6 +611,7 @@ const HeroSection = () => {
           align-items: center;
           justify-content: center;
           transition: all 0.3s ease;
+          box-sizing: border-box;
         }
 
         .btn-white:hover {
@@ -612,10 +620,8 @@ const HeroSection = () => {
         }
 
         /* =========================================================
-           RESPONSIVE BREAKPOINTS (TABLET, MOBILE L, M, S - 320px+)
+           TABLET & MOBILE NAVBAR DRAWER (max-width: 992px ONLY)
            ========================================================= */
-
-        /* Tablet & Small Laptop (max-width: 992px) */
         @media (max-width: 992px) {
           .nav-container,
           .hero-content-grid {
@@ -631,25 +637,86 @@ const HeroSection = () => {
             position: fixed;
             top: 0;
             right: -100%;
-            width: 270px;
-            height: 100vh;
-            background: rgba(18, 10, 6, 0.97);
-            backdrop-filter: blur(12px);
+            width: 280px;
+            max-width: 82vw;
+            height: 100dvh;
+            background: #180e09;
             flex-direction: column;
-            align-items: flex-start;
-            padding: 95px 32px 40px;
-            gap: 22px;
+            align-items: stretch;
+            justify-content: flex-start;
+            padding: 24px 24px 36px;
+            gap: 0;
             transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-            border-left: 1px solid rgba(226, 133, 118, 0.2);
-            z-index: 22;
+            border-left: 1px solid rgba(226, 133, 118, 0.25);
+            box-shadow: -16px 0 42px rgba(0, 0, 0, 0.78);
+            z-index: 100;
+            box-sizing: border-box;
+            overflow-y: auto;
           }
 
           .nav-links.open {
             right: 0;
           }
 
-          .nav-links a {
-            font-size: 16px;
+          .mobile-drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 18px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          }
+
+          .mobile-drawer-brand {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #ffffff;
+          }
+
+          .mobile-drawer-close {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+          }
+
+          .mobile-drawer-close:hover {
+            background: #e28576;
+            border-color: #e28576;
+          }
+
+          .nav-links li:not(.mobile-drawer-header):not(.mobile-drawer-cta) a {
+            display: block;
+            padding: 13px 4px;
+            font-size: 15.5px;
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          }
+
+          .nav-links li:not(.mobile-drawer-header):not(.mobile-drawer-cta) a:hover {
+            color: #e28576;
+            padding-left: 8px;
+          }
+
+          .mobile-drawer-cta {
+            display: block;
+            margin-top: 22px;
+            width: 100%;
+          }
+
+          .mobile-drawer-cta .btn-coral {
+            width: 100%;
+            padding: 13px 20px;
+            font-size: 14px;
           }
 
           .hero-title {
@@ -669,16 +736,6 @@ const HeroSection = () => {
 
           .nav-shop-btn {
             display: none;
-          }
-
-          .mobile-drawer-cta {
-            display: block;
-            margin-top: 10px;
-            width: 100%;
-          }
-
-          .mobile-drawer-cta .btn-coral {
-            width: 100%;
           }
 
           .search-results-list {
@@ -796,11 +853,12 @@ const HeroSection = () => {
         }
       `}</style>
 
-      {/* Backdrop for Search or Cart */}
-      {(searchOpen || cartOpen) && (
+      {/* Backdrop for Mobile Menu, Search, or Cart */}
+      {(menuOpen || searchOpen || cartOpen) && (
         <div
           className="overlay-backdrop"
           onClick={() => {
+            setMenuOpen(false);
             setSearchOpen(false);
             setCartOpen(false);
           }}
@@ -942,7 +1000,7 @@ const HeroSection = () => {
         <div className="hero-top-shadow" />
 
         {/* Navbar */}
-        <nav className="navbar">
+        <nav className={`navbar ${menuOpen ? 'menu-active' : ''}`}>
           <div className="nav-container">
             <a href="#home" className="brand-logo">
               <span className="logo-main">ÉLORA.</span>
@@ -950,6 +1008,17 @@ const HeroSection = () => {
             </a>
 
             <ul className={`nav-links ${menuOpen ? 'open' : ''}`}>
+              <li className="mobile-drawer-header">
+                <span className="mobile-drawer-brand">ÉLORA.</span>
+                <button
+                  type="button"
+                  className="mobile-drawer-close"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Close Menu"
+                >
+                  ✕
+                </button>
+              </li>
               <li><a href="#home" onClick={() => setMenuOpen(false)}>Home</a></li>
               <li><a href="#signature" onClick={() => setMenuOpen(false)}>Shop All</a></li>
               <li><a href="#collections" onClick={() => setMenuOpen(false)}>Collections ▾</a></li>
@@ -994,10 +1063,10 @@ const HeroSection = () => {
               <button
                 type="button"
                 className="mobile-menu-toggle"
-                onClick={() => setMenuOpen(!menuOpen)}
-                aria-label="Toggle Menu"
+                onClick={() => setMenuOpen(true)}
+                aria-label="Open Menu"
               >
-                {menuOpen ? '✕' : '☰'}
+                ☰
               </button>
             </div>
           </div>
