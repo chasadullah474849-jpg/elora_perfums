@@ -82,7 +82,7 @@ const CollectionsSection = () => {
           gap: 32px;
         }
 
-        /* Collection Card with Full-Bleed Perfume Background */
+        /* Collection Card with Left-Aligned Content */
         .collection-card {
           position: relative;
           height: 335px;
@@ -90,6 +90,8 @@ const CollectionsSection = () => {
           overflow: hidden;
           display: flex;
           align-items: center;
+          justify-content: flex-start;
+          text-align: left;
           padding: 36px 40px;
           box-shadow: 0 18px 42px rgba(28, 18, 12, 0.08);
           transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
@@ -124,8 +126,8 @@ const CollectionsSection = () => {
           inset: 0;
           background: linear-gradient(
             90deg,
-            rgba(232, 224, 219, 0.90) 0%,
-            rgba(232, 224, 219, 0.45) 45%,
+            rgba(232, 224, 219, 0.92) 0%,
+            rgba(232, 224, 219, 0.50) 45%,
             rgba(232, 224, 219, 0) 75%
           );
           z-index: 1;
@@ -137,8 +139,8 @@ const CollectionsSection = () => {
           inset: 0;
           background: linear-gradient(
             90deg,
-            rgba(244, 217, 218, 0.90) 0%,
-            rgba(244, 217, 218, 0.45) 45%,
+            rgba(244, 217, 218, 0.92) 0%,
+            rgba(244, 217, 218, 0.50) 45%,
             rgba(244, 217, 218, 0) 75%
           );
           z-index: 1;
@@ -149,35 +151,43 @@ const CollectionsSection = () => {
           position: relative;
           z-index: 2;
           max-width: 245px;
+          margin-right: auto;
+          margin-left: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
           text-align: left;
         }
 
         .collection-card-title {
           font-family: 'Cormorant Garamond', Georgia, serif;
-          font-size: 2.3rem;
+          font-size: 2.25rem;
           font-weight: 600;
           color: #1D1510;
           line-height: 1.15;
           margin: 0 0 10px;
+          text-align: left;
         }
 
         .collection-card-desc {
           font-family: 'Plus Jakarta Sans', sans-serif;
-          font-size: 0.9rem;
+          font-size: 0.88rem;
           color: #4E4540;
-          line-height: 1.55;
+          line-height: 1.5;
           margin: 0 0 24px;
+          text-align: left;
         }
 
         .collection-btn {
           display: inline-flex;
           align-items: center;
+          justify-content: flex-start;
           gap: 8px;
           background-color: #F26B5B;
           color: #FFFFFF;
           text-decoration: none;
           font-family: 'Plus Jakarta Sans', sans-serif;
-          font-size: 0.84rem;
+          font-size: 0.82rem;
           font-weight: 600;
           padding: 11px 22px;
           border-radius: 50px;
@@ -205,13 +215,14 @@ const CollectionsSection = () => {
           .collections-container { padding: 0 28px; }
           .collections-grid { gap: 24px; }
           .collection-card { height: 305px; padding: 30px 32px; }
-          .collection-card-title { font-size: 2.05rem; }
+          .collection-card-title { font-size: 2rem; }
+          .collection-card-desc { font-size: 0.84rem; }
         }
 
         /* Tablet */
         @media (max-width: 992px) {
           .collections-section { padding: 75px 0 85px; }
-          .collections-title { font-size: 2.5rem; }
+          .collections-title { font-size: 2.4rem; }
           .collections-grid {
             grid-template-columns: 1fr;
             max-width: 640px;
@@ -219,6 +230,8 @@ const CollectionsSection = () => {
             gap: 26px;
           }
           .collection-card { height: 315px; padding: 34px 38px; }
+          .collection-card-title { font-size: 2.05rem; }
+          .collection-card-desc { font-size: 0.86rem; }
         }
 
         /* Mobile Large */
@@ -226,34 +239,37 @@ const CollectionsSection = () => {
           .collections-section { padding: 60px 0 70px; }
           .collections-container { padding: 0 20px; }
           .collections-header { margin-bottom: 36px; }
-          .collections-title { font-size: 2.1rem; }
-          .collection-card { height: 265px; padding: 24px; border-radius: 18px; }
-          .collection-card-content { max-width: 195px; }
-          .collection-card-title { font-size: 1.85rem; }
-          .collection-card-desc { font-size: 0.82rem; margin-bottom: 18px; }
-          .collection-btn { padding: 9px 18px; font-size: 0.78rem; }
+          .collections-eyebrow { font-size: 0.65rem; letter-spacing: 2.5px; }
+          .collections-title { font-size: 1.95rem; }
+          .collection-card { height: 265px; padding: 24px 20px; border-radius: 18px; }
+          .collection-card-content { max-width: 180px; }
+          .collection-card-title { font-size: 1.65rem; margin-bottom: 6px; }
+          .collection-card-desc { font-size: 0.74rem; line-height: 1.45; margin-bottom: 16px; }
+          .collection-btn { padding: 9px 17px; font-size: 0.74rem; }
         }
 
         /* Mobile Medium */
         @media (max-width: 400px) {
           .collections-container { padding: 0 16px; }
-          .collections-title { font-size: 1.9rem; }
-          .collection-card { height: 245px; padding: 20px; }
-          .collection-card-content { max-width: 175px; }
-          .collection-card-title { font-size: 1.65rem; }
-          .collection-card-desc { font-size: 0.78rem; margin-bottom: 15px; }
-          .collection-btn { padding: 8px 15px; font-size: 0.74rem; }
+          .collections-eyebrow { font-size: 0.62rem; }
+          .collections-title { font-size: 1.75rem; }
+          .collection-card { height: 245px; padding: 20px 16px; }
+          .collection-card-content { max-width: 155px; }
+          .collection-card-title { font-size: 1.45rem; margin-bottom: 5px; }
+          .collection-card-desc { font-size: 0.68rem; line-height: 1.4; margin-bottom: 14px; }
+          .collection-btn { padding: 8px 14px; font-size: 0.7rem; }
         }
 
-        /* Mobile Small */
+        /* Mobile Small (320px - 340px) */
         @media (max-width: 340px) {
           .collections-container { padding: 0 12px; }
-          .collections-title { font-size: 1.7rem; }
-          .collection-card { height: 225px; padding: 18px 16px; }
-          .collection-card-content { max-width: 155px; }
-          .collection-card-title { font-size: 1.5rem; }
-          .collection-card-desc { font-size: 0.74rem; margin-bottom: 12px; }
-          .collection-btn { padding: 7px 13px; font-size: 0.7rem; }
+          .collections-eyebrow { font-size: 0.58rem; letter-spacing: 2px; }
+          .collections-title { font-size: 1.55rem; }
+          .collection-card { height: 225px; padding: 18px 14px; }
+          .collection-card-content { max-width: 135px; }
+          .collection-card-title { font-size: 1.32rem; margin-bottom: 4px; }
+          .collection-card-desc { font-size: 0.62rem; line-height: 1.38; margin-bottom: 12px; }
+          .collection-btn { padding: 7px 12px; font-size: 0.65rem; gap: 5px; }
         }
       `}</style>
 
