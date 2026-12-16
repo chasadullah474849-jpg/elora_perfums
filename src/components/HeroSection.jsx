@@ -1,8 +1,81 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import heroImg from '../assets/hero55.png';
+
+const FRAGRANCE_CATALOG = [
+  { id: 1, name: 'Amber Essence', category: 'Unisex • Eau de Parfum', price: 145 },
+  { id: 2, name: 'Noir Intense', category: 'For Him • Woody Spice', price: 160 },
+  { id: 3, name: 'Rosé Élixir', category: 'For Her • Floral Musk', price: 155 },
+  { id: 4, name: 'Velvet Oud', category: 'Signature • Oriental', price: 185 },
+];
 
 const HeroSection = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const [cartItems, setCartItems] = useState([
+    { id: 1, name: 'Amber Essence (100ml)', price: 145, qty: 1 },
+    { id: 2, name: 'Noir Intense (50ml)', price: 120, qty: 1 },
+  ]);
+
+  // Close overlays on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setCartOpen(false);
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const openSearch = () => {
+    setCartOpen(false);
+    setMenuOpen(false);
+    setSearchOpen(true);
+  };
+
+  const openCart = () => {
+    setSearchOpen(false);
+    setMenuOpen(false);
+    setCartOpen(true);
+  };
+
+  const updateQty = (id, delta) => {
+    setCartItems((prev) =>
+      prev
+        .map((item) =>
+          item.id === id ? { ...item, qty: Math.max(0, item.qty + delta) } : item
+        )
+        .filter((item) => item.qty > 0)
+    );
+  };
+
+  const addToCartFromSearch = (product) => {
+    setCartItems((prev) => {
+      const existing = prev.find((i) => i.id === product.id);
+      if (existing) {
+        return prev.map((i) =>
+          i.id === product.id ? { ...i, qty: i.qty + 1 } : i
+        );
+      }
+      return [...prev, { id: product.id, name: `${product.name} (100ml)`, price: product.price, qty: 1 }];
+    });
+    setSearchOpen(false);
+    setCartOpen(true);
+  };
+
+  const totalCartCount = cartItems.reduce((sum, item) => sum + item.qty, 0);
+  const cartSubtotal = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+  const filteredProducts = FRAGRANCE_CATALOG.filter(
+    (item) =>
+      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.category.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <>
@@ -73,6 +146,7 @@ const HeroSection = () => {
           display: flex;
           align-items: center;
           justify-content: space-between;
+          box-sizing: border-box;
         }
 
         .brand-logo {
@@ -132,6 +206,7 @@ const HeroSection = () => {
         }
 
         .icon-btn {
+          position: relative;
           background: rgba(255, 255, 255, 0.08);
           border: 1px solid rgba(255, 255, 255, 0.14);
           color: #ffffff;
@@ -145,9 +220,28 @@ const HeroSection = () => {
           transition: all 0.25s ease;
         }
 
-        .icon-btn:hover {
+        .icon-btn:hover,
+        .icon-btn.active {
           background: #e28576;
           border-color: #e28576;
+        }
+
+        .cart-badge {
+          position: absolute;
+          top: -4px;
+          right: -4px;
+          background: #e28576;
+          color: #ffffff;
+          font-size: 10px;
+          font-weight: 700;
+          min-width: 17px;
+          height: 17px;
+          padding: 0 4px;
+          border-radius: 999px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border: 1.5px solid #120a06;
         }
 
         .mobile-menu-toggle {
@@ -164,6 +258,260 @@ const HeroSection = () => {
           justify-content: center;
         }
 
+        /* ================= SHARED BACKDROP ================= */
+        .overlay-backdrop {
+          position: fixed;
+          inset: 0;
+          background: rgba(10, 5, 3, 0.68);
+          backdrop-filter: blur(4px);
+          z-index: 90;
+          animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        /* ================= SEARCH BAR MODAL OVERLAY ================= */
+        .search-overlay-panel {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          background: linear-gradient(180deg, #1b100a 0%, #120a06 100%);
+          border-bottom: 1px solid rgba(226, 133, 118, 0.28);
+          padding: 28px 24px 32px;
+          z-index: 100;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+          animation: slideDown 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes slideDown {
+          from { transform: translateY(-100%); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
+
+        .search-panel-inner {
+          max-width: 760px;
+          margin: 0 auto;
+        }
+
+        .search-input-row {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          background: rgba(255, 255, 255, 0.07);
+          border: 1px solid rgba(226, 133, 118, 0.45);
+          border-radius: 999px;
+          padding: 10px 18px;
+        }
+
+        .search-input-row input {
+          flex: 1;
+          background: transparent;
+          border: none;
+          outline: none;
+          color: #ffffff;
+          font-size: 15px;
+          font-family: inherit;
+        }
+
+        .search-input-row input::placeholder {
+          color: rgba(255, 255, 255, 0.5);
+        }
+
+        .close-overlay-btn {
+          background: rgba(255, 255, 255, 0.1);
+          border: none;
+          color: #ffffff;
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 14px;
+          transition: background 0.2s ease;
+        }
+
+        .close-overlay-btn:hover {
+          background: #e28576;
+        }
+
+        .search-results-list {
+          margin-top: 18px;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px;
+        }
+
+        .search-result-card {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 12px 16px;
+          border-radius: 12px;
+          background: rgba(255, 255, 255, 0.04);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          transition: border-color 0.25s ease;
+        }
+
+        .search-result-card:hover {
+          border-color: rgba(226, 133, 118, 0.45);
+        }
+
+        .search-item-info h4 {
+          margin: 0 0 3px;
+          font-family: 'Cormorant Garamond', Georgia, serif;
+          font-size: 18px;
+          color: #ffffff;
+        }
+
+        .search-item-info span {
+          font-size: 12px;
+          color: rgba(255, 255, 255, 0.62);
+        }
+
+        .search-add-btn {
+          background: #e28576;
+          color: #ffffff;
+          border: none;
+          border-radius: 999px;
+          padding: 7px 14px;
+          font-size: 12px;
+          font-weight: 600;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+
+        .search-add-btn:hover {
+          background: #d17060;
+        }
+
+        /* ================= SLIDE-OUT CART DRAWER ================= */
+        .cart-drawer {
+          position: fixed;
+          top: 0;
+          right: 0;
+          width: 390px;
+          max-width: 100vw;
+          height: 100vh;
+          background: #170d08;
+          border-left: 1px solid rgba(226, 133, 118, 0.25);
+          z-index: 105;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          box-shadow: -18px 0 48px rgba(0, 0, 0, 0.65);
+          animation: slideLeft 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+          box-sizing: border-box;
+        }
+
+        @keyframes slideLeft {
+          from { transform: translateX(100%); }
+          to { transform: translateX(0); }
+        }
+
+        .cart-drawer-header {
+          padding: 24px 24px 18px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .cart-drawer-header h3 {
+          margin: 0;
+          font-family: 'Cormorant Garamond', Georgia, serif;
+          font-size: 26px;
+          color: #ffffff;
+        }
+
+        .cart-items-body {
+          flex: 1;
+          overflow-y: auto;
+          padding: 20px 24px;
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+
+        .cart-item-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 14px;
+          border-radius: 12px;
+          background: rgba(255, 255, 255, 0.04);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .cart-item-details h4 {
+          margin: 0 0 4px;
+          font-size: 15px;
+          color: #ffffff;
+        }
+
+        .cart-item-details p {
+          margin: 0;
+          font-size: 13px;
+          color: #e28576;
+          font-weight: 600;
+        }
+
+        .cart-qty-controls {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          background: rgba(255, 255, 255, 0.07);
+          border-radius: 999px;
+          padding: 4px 10px;
+        }
+
+        .qty-btn {
+          background: transparent;
+          border: none;
+          color: #ffffff;
+          font-size: 15px;
+          font-weight: 700;
+          cursor: pointer;
+          padding: 0 4px;
+        }
+
+        .qty-btn:hover {
+          color: #e28576;
+        }
+
+        .cart-drawer-footer {
+          padding: 20px 24px 26px;
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+          background: #120a06;
+        }
+
+        .cart-subtotal-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 16px;
+          font-size: 15px;
+          color: rgba(255, 255, 255, 0.85);
+        }
+
+        .cart-subtotal-row strong {
+          font-size: 20px;
+          color: #ffffff;
+        }
+
+        .checkout-full-btn {
+          width: 100%;
+          border: none;
+          cursor: pointer;
+        }
+
         /* ================= HERO CONTENT ================= */
         .hero-content-grid {
           position: relative;
@@ -176,6 +524,7 @@ const HeroSection = () => {
           justify-content: flex-start;
           align-items: center;
           text-align: left;
+          box-sizing: border-box;
         }
 
         .hero-text {
@@ -332,6 +681,10 @@ const HeroSection = () => {
             width: 100%;
           }
 
+          .search-results-list {
+            grid-template-columns: 1fr;
+          }
+
           .hero-vignette {
             background: linear-gradient(
               180deg,
@@ -443,6 +796,137 @@ const HeroSection = () => {
         }
       `}</style>
 
+      {/* Backdrop for Search or Cart */}
+      {(searchOpen || cartOpen) && (
+        <div
+          className="overlay-backdrop"
+          onClick={() => {
+            setSearchOpen(false);
+            setCartOpen(false);
+          }}
+        />
+      )}
+
+      {/* ================= SEARCH BAR OVERLAY ================= */}
+      {searchOpen && (
+        <div className="search-overlay-panel" role="dialog" aria-label="Search Fragrances">
+          <div className="search-panel-inner">
+            <div className="search-input-row">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e28576" strokeWidth="2.3">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                autoFocus
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search perfumes (e.g., Amber Essence, Noir Intense, Rosé)..."
+              />
+              <button
+                type="button"
+                className="close-overlay-btn"
+                onClick={() => setSearchOpen(false)}
+                aria-label="Close Search"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="search-results-list">
+              {filteredProducts.length > 0 ? (
+                filteredProducts.map((item) => (
+                  <div key={item.id} className="search-result-card">
+                    <div className="search-item-info">
+                      <h4>{item.name}</h4>
+                      <span>{item.category} • ${item.price}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="search-add-btn"
+                      onClick={() => addToCartFromSearch(item)}
+                    >
+                      + Add
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '14px', margin: '8px 0 0' }}>
+                  No fragrances found matching "{searchQuery}".
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= CART DRAWER OVERLAY ================= */}
+      {cartOpen && (
+        <aside className="cart-drawer" role="dialog" aria-label="Shopping Cart">
+          <div className="cart-drawer-header">
+            <h3>Your Bag ({totalCartCount})</h3>
+            <button
+              type="button"
+              className="close-overlay-btn"
+              onClick={() => setCartOpen(false)}
+              aria-label="Close Cart"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div className="cart-items-body">
+            {cartItems.length > 0 ? (
+              cartItems.map((item) => (
+                <div key={item.id} className="cart-item-row">
+                  <div className="cart-item-details">
+                    <h4>{item.name}</h4>
+                    <p>${item.price * item.qty}</p>
+                  </div>
+                  <div className="cart-qty-controls">
+                    <button
+                      type="button"
+                      className="qty-btn"
+                      onClick={() => updateQty(item.id, -1)}
+                      aria-label="Decrease quantity"
+                    >
+                      −
+                    </button>
+                    <span>{item.qty}</span>
+                    <button
+                      type="button"
+                      className="qty-btn"
+                      onClick={() => updateQty(item.id, 1)}
+                      aria-label="Increase quantity"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '14px', textAlign: 'center', marginTop: '40px' }}>
+                Your shopping bag is currently empty.
+              </p>
+            )}
+          </div>
+
+          <div className="cart-drawer-footer">
+            <div className="cart-subtotal-row">
+              <span>Subtotal</span>
+              <strong>${cartSubtotal}</strong>
+            </div>
+            <button
+              type="button"
+              className="btn-coral checkout-full-btn"
+              onClick={() => setCartOpen(false)}
+            >
+              Proceed to Checkout →
+            </button>
+          </div>
+        </aside>
+      )}
+
       <header className="hero-wrapper" id="home">
         {/* Full-Bleed Background Image */}
         <img
@@ -479,22 +963,36 @@ const HeroSection = () => {
             </ul>
 
             <div className="nav-actions">
-              <button className="icon-btn" aria-label="Search">
+              <button
+                type="button"
+                className={`icon-btn ${searchOpen ? 'active' : ''}`}
+                onClick={openSearch}
+                aria-label="Search"
+              >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="11" cy="11" r="8" />
                   <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
               </button>
 
-              <button className="icon-btn" aria-label="Cart">
+              <button
+                type="button"
+                className={`icon-btn ${cartOpen ? 'active' : ''}`}
+                onClick={openCart}
+                aria-label="Cart"
+              >
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z" />
                 </svg>
+                {totalCartCount > 0 && (
+                  <span className="cart-badge">{totalCartCount}</span>
+                )}
               </button>
 
               <a href="#signature" className="btn-coral nav-shop-btn">Shop Now →</a>
 
               <button
+                type="button"
                 className="mobile-menu-toggle"
                 onClick={() => setMenuOpen(!menuOpen)}
                 aria-label="Toggle Menu"
