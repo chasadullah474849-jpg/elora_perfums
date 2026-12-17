@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import LuxuryAnimations from './components/LuxuryAnimations';
 import Preloader from './components/Preloader';
 import HeroSection from './components/HeroSection';
 import SignatureScents from './components/SignatureScents';
@@ -31,6 +32,7 @@ function App() {
 
   return (
     <div className="app-wrapper">
+      <LuxuryAnimations />
       <Preloader />
       <HeroSection />
       <SignatureScents />
